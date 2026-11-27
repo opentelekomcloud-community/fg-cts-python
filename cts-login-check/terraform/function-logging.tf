@@ -21,3 +21,11 @@ resource "opentelekomcloud_lts_stream_v2" "MyLogStream" {
     "app_group" = var.tag_app_group
   }
 }
+
+output "MyLogGroup_ID" {
+  value = opentelekomcloud_lts_group_v2.MyLogGroup.id
+}
+
+output "MyLogStream_ID" {
+  value = opentelekomcloud_lts_stream_v2.MyLogStream.id
+}

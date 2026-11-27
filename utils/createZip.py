@@ -16,7 +16,7 @@
 # ├── bootstrap (optional)
 # ├── README.md (optional)
 # ├── LICENSE (optional)
-# └── <installed packages from requirements.txt> 
+# └── <installed packages from requirements.txt>
 #
 #######################################################################
 
@@ -31,7 +31,19 @@ import sys
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-#ROOT = Path(__file__).resolve().parent
+
+class bcolors:
+    HEADER = '\033[95m'
+    OKBLUE = '\033[94m'
+    OKCYAN = '\033[96m'
+    OKGREEN = '\033[92m'
+    WARNING = '\033[93m'
+    FAIL = '\033[91m'
+    ENDC = '\033[0m'
+    BOLD = '\033[1m'
+    UNDERLINE = '\033[4m'
+
+# ROOT = Path(__file__).resolve().parent
 ROOT = Path(os.getcwd())
 
 DIST_DIR = ROOT / "dist"
@@ -41,8 +53,6 @@ REQUIREMENTS_FILE = ROOT / "requirements.txt"
 REQUIREMENTS_HASH_FILE = DIST_DIR / ".requirements_hash"
 DEFAULT_CODE_ZIP_NAME = "code.zip"
 OPTIONAL_FILES = ("README.md", "LICENSE", "bootstrap")
-
-
 
 
 def hash_directory(path: Path) -> str:
@@ -118,7 +128,7 @@ def install_dependencies() -> None:
             "install",
             "-U",
             "--use-pep517",
-            "-r",            
+            "-r",
             str(REQUIREMENTS_FILE),
             "--target",
             str(DEPENDENCIES_DIR),
@@ -141,13 +151,19 @@ def build_package(output_filename: str = DEFAULT_CODE_ZIP_NAME) -> None:
     DIST_DIR.mkdir(exist_ok=True)
     code_zip = DIST_DIR / output_filename
 
-    new_hash = requirements_fingerprint()
-    if requirements_changed(new_hash):
-        print("Changes detected in requirements.txt, packaging dependencies.")
-        install_dependencies()
-        REQUIREMENTS_HASH_FILE.write_text(new_hash, encoding="utf-8")
+    if REQUIREMENTS_FILE.exists() is True:
+        new_hash = requirements_fingerprint()
+        if requirements_changed(new_hash):
+            print(f"{bcolors.OKBLUE}Changes detected in requirements.txt, packaging dependencies.{bcolors.ENDC}")
+            install_dependencies()
+            REQUIREMENTS_HASH_FILE.write_text(new_hash, encoding="utf-8")
+        else:
+            print(f"{bcolors.OKGREEN}No changes in requirements.txt, skipping dependency packaging.{bcolors.ENDC}")
     else:
-        print("No changes in requirements.txt, skipping venv creation.")
+        print(f"{bcolors.WARNING}No requirements.txt found, skipping dependencies packaging/installing.{bcolors.ENDC}")
+        shutil.rmtree(DEPENDENCIES_DIR, ignore_errors=True)
+        if REQUIREMENTS_HASH_FILE.exists():
+            REQUIREMENTS_HASH_FILE.unlink()
 
     with ZipFile(code_zip, "w", compression=ZIP_DEFLATED) as zip_file:
         add_tree(zip_file, ROOT / "src", "src")
@@ -159,7 +175,7 @@ def build_package(output_filename: str = DEFAULT_CODE_ZIP_NAME) -> None:
             if path.is_file():
                 zip_file.write(path, name)
 
-    print(f"Packaged code and dependencies into {code_zip.relative_to(ROOT)}")
+    print(f"{bcolors.OKGREEN}Packaged code and dependencies into {code_zip.relative_to(ROOT)}{bcolors.ENDC}")
 
 
 def parse_args() -> argparse.Namespace:

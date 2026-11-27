@@ -1,0 +1,34 @@
+{
+  "cts": {
+    "request": {},
+    "trace_id": "5166333e-e41e-11f1-9cf1-93d91c21b000",
+    "code": 0,
+    "trace_name": "updateFunctionCode",
+    "resource_type": "Functions",
+    "trace_rating": "normal",
+    "api_version": "",
+    "message": "PUT /v2/$OTC_SDK_PROJECTID/fgs/functions/urn:fss:eu-de:$OTC_SDK_PROJECTID:function:default:$FUNCTION_NAME:latest/code, update function[$FUNCTION_NAME]'s code",
+    "source_ip": "62.156.151.4",
+    "domain_id": "$OTC_SDK_DOMAIN_ID",
+    "service_type": "FunctionGraph",
+    "trace_type": "ConsoleAction",
+    "project_id": "$OTC_SDK_PROJECTID",
+    "read_only": false,
+    "response": {},
+    "resource_id": "$OTC_SDK_PROJECTID",
+    "trace_status": "normal",
+    "operation_id": "UpdateFunctionCode",
+    "resource_account_id": "",
+    "time": 1795095429090,
+    "resource_name": "$FUNCTION_NAME",
+    "record_time": 1795095429090,
+    "user": {
+      "domain": {
+        "name": "$OTC_SDK_DOMAIN_NAME",
+        "id": "$OTC_SDK_DOMAIN_ID"
+      },
+      "name": "$TEST_USER_NAME",
+      "id": "$TEST_USER_ID"
+    }
+  }
+}

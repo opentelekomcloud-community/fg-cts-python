@@ -6,7 +6,9 @@ This guide provides examples and instructions for using **FunctionGraph** and **
 For general information about **FunctionGraph** and **Cloud Trace Service**, refer to the official documentation.
 
 - :docs_otc:`Function Graph - User Guide <function-graph/umn/>`
+- :docs_otc:`Function Graph - Using a CTS Trigger Guide <function-graph/umn/creating_triggers/using_a_cts_trigger.html>`
 - :docs_otc:`Cloud Trace Service - User Guide <cloud-trace-service/umn/>`
+
 - :github_fg_python_runtime:`FunctionGraph Python Runtime documentation </>`
 
 

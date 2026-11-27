@@ -1,4 +1,5 @@
 # Makefile for Terraform deployment
+SHELL := /bin/bash
 
 # Terraform backend configuration
 BACKEND_CONFIG_BUCKET := "doc-samples-tf-backend"
@@ -8,33 +9,58 @@ BACKEND_CONFIG_ENDPOINTS := "endpoints={s3=\"https://obs.eu-de.otc.t-systems.com
 
 CURRENT_MAKEFILE := $(firstword $(MAKEFILE_LIST))
 
+# IAC_TOOL can be set to "terraform" or "tofu" depending on which tool
+# you want to use for deployment.
+IAC_TOOL := terraform
+
+# Target to reconfigure the Terraform backend
+tf_reconfigure:
+	$(IAC_TOOL) -chdir=terraform \
+	  init -reconfigure \
+	  -backend-config=$(BACKEND_CONFIG_ENDPOINTS) \
+	  -backend-config="bucket=$(BACKEND_CONFIG_BUCKET)" \
+	  -backend-config="key=$(BACKEND_CONFIG_KEY)" \
+	  -backend-config="region=$(BACKEND_CONFIG_REGION)"
+
+# Target to init the Terraform backend
 tf_init:
-	terraform -chdir=terraform \
+	$(IAC_TOOL) -chdir=terraform \
 	  init \
 	  -backend-config=$(BACKEND_CONFIG_ENDPOINTS) \
 	  -backend-config="bucket=$(BACKEND_CONFIG_BUCKET)" \
 	  -backend-config="key=$(BACKEND_CONFIG_KEY)" \
 	  -backend-config="region=$(BACKEND_CONFIG_REGION)"
 
+# Target to generate and show the Terraform execution plan
 tf_plan: 
 	if [ ! -f "terraform/.terraform.lock.hcl" ]; then \
 		$(MAKE) -f $(CURRENT_MAKEFILE) tf_init; \
 	fi
-	terraform -chdir=terraform \
+	$(IAC_TOOL) -chdir=terraform \
 	  plan \
 		-var-file="variables.tfvars" 
 
+# Target to apply Terraform configuration
 tf_apply:
 	if [ ! -f "terraform/.terraform.lock.hcl" ]; then \
 		$(MAKE) -f $(CURRENT_MAKEFILE) tf_init; \
 	fi
-	terraform -chdir=terraform \
+	$(IAC_TOOL) -chdir=terraform \
 	  apply -auto-approve \
 	  -var-file="variables.tfvars"
 
+# Target to destroy all Terraform-managed resources
 tf_destroy:
-	terraform -chdir=terraform \
+	$(IAC_TOOL) -chdir=terraform \
 	  destroy -auto-approve \
 		-var-file="variables.tfvars"
 
-.PHONY: tf_init tf_plan tf_apply tf_destroy
+create_log_stream_index:
+	# getting Token for authentication from Username/Password...
+	$(eval OTC_X_AUTH_TOKEN := $(shell ../utils/tokenFromUsername.sh))
+	$(eval LOG_GROUP_ID := $(shell $(IAC_TOOL) -chdir=terraform output -raw MyLogGroup_ID))
+	$(eval LOG_STREAM_ID := $(shell $(IAC_TOOL) -chdir=terraform output -raw MyLogStream_ID))
+	@bash ../utils/createLogStreamIndex.sh $(OTC_X_AUTH_TOKEN) $(LOG_GROUP_ID) $(LOG_STREAM_ID)
+	
+
+.PHONY: tf_init tf_plan tf_apply tf_destroy create_log_stream_index
