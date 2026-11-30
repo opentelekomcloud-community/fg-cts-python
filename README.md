@@ -1,6 +1,6 @@
 # fg-cts-python
 
-Samples on how to use FunctionGraph and Cloud Trace Service.
+Samples on how to use FunctionGraph and Cloud Trace Service (CTS).
 
 ## Documentation
 

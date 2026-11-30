@@ -64,6 +64,8 @@ tf_destroy:
 	  destroy -auto-approve \
 	  -var-file="variables.tfvars"
 
+# create log stream indices for DCS functions log
+# apply this after tf_apply once.
 create_log_stream_index:
 	# getting Token for authentication from Username/Password...
 	$(eval OTC_X_AUTH_TOKEN := $(shell ../utils/tokenFromUsername.sh))
