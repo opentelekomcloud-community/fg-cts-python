@@ -2,10 +2,10 @@
 # the function retrieves all keys matching the specified namespace pattern
 
 from redis.backoff import ExponentialBackoff
-from redis.retry import Retry
 from redis.client import Redis
 from redis.connection import BlockingConnectionPool
 from redis.exceptions import BusyLoadingError, ConnectionError, TimeoutError
+from redis.retry import Retry
 
 dcs_client = None
 

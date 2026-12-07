@@ -57,7 +57,7 @@ terraform {
 
     opentelekomcloud = {
       source  = "opentelekomcloud/opentelekomcloud"
-      version = ">= 1.37.8"
+      version = ">= 1.37.15"
     }
   }
   backend "s3" {

@@ -15,6 +15,12 @@ IAC_TOOL := terraform
 
 SUBDIRS = fn_dependencies fn_dcs_flush fn_dcs_get fn_dcs_set
 
+create_venv:
+	@python3 -m venv .venv
+	@.venv/bin/python -m pip install --upgrade pip
+	@.venv/bin/python -m pip install -r fn_dependencies/requirements.txt
+	@. .venv/bin/activate
+
 # Target to create packages for all subdirectories containing function code
 create_packages:
 	@for dir in $(SUBDIRS); do \
@@ -66,38 +72,47 @@ tf_destroy:
 
 # create log stream indices for DCS functions log
 # apply this after tf_apply once.
+
 create_log_stream_index:
-	# getting Token for authentication from Username/Password...
-	$(eval OTC_X_AUTH_TOKEN := $(shell ../utils/tokenFromUsername.sh))
-	$(eval LOG_GROUP_ID := $(shell $(IAC_TOOL) -chdir=terraform output -raw LOG_GROUP_ID))
-	$(eval LOG_STREAM_ID := $(shell $(IAC_TOOL) -chdir=terraform output -raw LOG_STREAM_FN_DCS_FLUSH_ID))	
-	@bash ../utils/createLogStreamIndex.sh $(OTC_X_AUTH_TOKEN) $(LOG_GROUP_ID) $(LOG_STREAM_ID)
-	$(eval LOG_STREAM_ID := $(shell $(IAC_TOOL) -chdir=terraform output -raw LOG_STREAM_FN_DCS_GET_ID))	
-	@bash ../utils/createLogStreamIndex.sh $(OTC_X_AUTH_TOKEN) $(LOG_GROUP_ID) $(LOG_STREAM_ID)
-	$(eval LOG_STREAM_ID := $(shell $(IAC_TOOL) -chdir=terraform output -raw LOG_STREAM_FN_DCS_SET_ID))	
-	@bash ../utils/createLogStreamIndex.sh $(OTC_X_AUTH_TOKEN) $(LOG_GROUP_ID) $(LOG_STREAM_ID)
-	
+	@set -euo pipefail; \
+	OTC_X_AUTH_TOKEN="$$(../utils/tokenFromUsername.sh)"; \
+	LOG_GROUP_ID="$$( $(IAC_TOOL) -chdir=terraform output -raw LOG_GROUP_ID)"; \
+	LOG_STREAM_ID="$$( $(IAC_TOOL) -chdir=terraform output -raw LOG_STREAM_FN_DCS_FLUSH_ID)"; \
+	../utils/createLogStreamIndex.sh -t "$$OTC_X_AUTH_TOKEN" -g "$$LOG_GROUP_ID" -s "$$LOG_STREAM_ID"; \
+	LOG_STREAM_ID="$$( $(IAC_TOOL) -chdir=terraform output -raw LOG_STREAM_FN_DCS_GET_ID)"; \
+	../utils/createLogStreamIndex.sh -t "$$OTC_X_AUTH_TOKEN" -g "$$LOG_GROUP_ID" -s "$$LOG_STREAM_ID"; \
+	LOG_STREAM_ID="$$( $(IAC_TOOL) -chdir=terraform output -raw LOG_STREAM_FN_DCS_SET_ID)"; \
+	../utils/createLogStreamIndex.sh -t "$$OTC_X_AUTH_TOKEN" -g "$$LOG_GROUP_ID" -s "$$LOG_STREAM_ID"
+
 #########################################################################################
 # Test targets for the DCS functions
 #########################################################################################
+
 test_get:
-	$(eval FG_URN := $(shell $(IAC_TOOL) -chdir=terraform output -raw FN_DCS_GET_URN))
-	$(eval FG_VERSION := $(shell $(IAC_TOOL) -chdir=terraform output -raw FN_DCS_GET_VERSION))
-	@printf '%s' '{}' | bash ../utils/invokeFG.sh $(FG_URN):$(FG_VERSION)
+	@set -euo pipefail; \
+	OTC_X_AUTH_TOKEN="$$(../utils/tokenFromUsername.sh)"; \
+	FG_URN="$$( $(IAC_TOOL) -chdir=terraform output -raw FN_DCS_GET_URN)"; \
+	FG_VERSION="$$( $(IAC_TOOL) -chdir=terraform output -raw FN_DCS_GET_VERSION)"; \
+	printf '%s' '{}' | bash ../utils/invokeFG.sh -t "$$OTC_X_AUTH_TOKEN" -u "$$FG_URN:$$FG_VERSION"
+
 
 test_set:
-	$(eval FG_URN := $(shell $(IAC_TOOL) -chdir=terraform output -raw FN_DCS_SET_URN))
-	$(eval FG_VERSION := $(shell $(IAC_TOOL) -chdir=terraform output -raw FN_DCS_SET_VERSION))
-	@printf '%s' '{}' | bash ../utils/invokeFG.sh $(FG_URN):$(FG_VERSION)
+	@set -euo pipefail; \
+	OTC_X_AUTH_TOKEN="$$(../utils/tokenFromUsername.sh)"; \
+	FG_URN="$$( $(IAC_TOOL) -chdir=terraform output -raw FN_DCS_SET_URN)"; \
+	FG_VERSION="$$( $(IAC_TOOL) -chdir=terraform output -raw FN_DCS_SET_VERSION)"; \
+	printf '%s' '{}' | bash ../utils/invokeFG.sh -t "$$OTC_X_AUTH_TOKEN" -u "$$FG_URN:$$FG_VERSION"
+
 
 test_flush:
-	$(eval FG_URN := $(shell $(IAC_TOOL) -chdir=terraform output -raw FN_DCS_FLUSH_URN))
-	$(eval FG_VERSION := $(shell $(IAC_TOOL) -chdir=terraform output -raw FN_DCS_FLUSH_VERSION))
-	@set -o pipefail; \
+	@set -euo pipefail; \
+	OTC_X_AUTH_TOKEN="$$(../utils/tokenFromUsername.sh)"; \
+	FG_URN="$$( $(IAC_TOOL) -chdir=terraform output -raw FN_DCS_FLUSH_URN)"; \
+	FG_VERSION="$$( $(IAC_TOOL) -chdir=terraform output -raw FN_DCS_FLUSH_VERSION)"; \
 	FUNCTION_NAME=py-cts-flush-dcs-cache_fn_dcs_set \
 	TEST_USER_NAME=testuser \
 	TEST_USER_ID=1a \
 	envsubst < resources/event.json | \
-	bash ../utils/invokeFG.sh $(FG_URN):$(FG_VERSION)
+	../utils/invokeFG.sh -t "$$OTC_X_AUTH_TOKEN" -u "$$FG_URN:$$FG_VERSION";
 
-.PHONY: create_packages tf_init tf_plan tf_apply tf_destroy test_get test_set test_flush create_log_stream_index
+.PHONY: create_venv create_packages tf_init tf_plan tf_apply tf_destroy test_get test_set test_flush create_log_stream_index

@@ -52,13 +52,13 @@ resource "opentelekomcloud_fgs_function_v2" "fn_dcs_flush" {
     "DCS_HOST" : var.DCS_HOST,
     "DCS_PORT" : var.DCS_PORT,
     "DCS_NAMESPACE" : var.DCS_NAMESPACE,
-    "DCS_PASSWORD" : var.DCS_PASSWORD,
     "FUNCTION_PROJECT_ID" : var.OTC_SDK_PROJECTID,
     "FUNCTION_NAMES_TO_LISTEN": opentelekomcloud_fgs_function_v2.fn_dcs_set.name
   })
-  # encrypted_user_data = jsonencode({
-  #   "DCS_PASSWORD" : var.DCS_PASSWORD
-  # })
+
+  encrypted_user_data = jsonencode({
+    "DCS_PASSWORD" : var.DCS_PASSWORD
+  })
 
   network_id = var.NETWORK_ID
   vpc_id     = var.VPC_ID

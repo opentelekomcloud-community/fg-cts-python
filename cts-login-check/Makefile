@@ -55,12 +55,13 @@ tf_destroy:
 	  destroy -auto-approve \
 		-var-file="variables.tfvars"
 
+# create log stream index for functions log
+# apply this after tf_apply once.
 create_log_stream_index:
-	# getting Token for authentication from Username/Password...
-	$(eval OTC_X_AUTH_TOKEN := $(shell ../utils/tokenFromUsername.sh))
-	$(eval LOG_GROUP_ID := $(shell $(IAC_TOOL) -chdir=terraform output -raw MyLogGroup_ID))
-	$(eval LOG_STREAM_ID := $(shell $(IAC_TOOL) -chdir=terraform output -raw MyLogStream_ID))
-	@bash ../utils/createLogStreamIndex.sh $(OTC_X_AUTH_TOKEN) $(LOG_GROUP_ID) $(LOG_STREAM_ID)
+	@set -euo pipefail; \
+	OTC_X_AUTH_TOKEN="$$(../utils/tokenFromUsername.sh)"; \
+	LOG_GROUP_ID="$$( $(IAC_TOOL) -chdir=terraform output -raw MyLogGroup_ID)"; \
+	LOG_STREAM_ID="$$( $(IAC_TOOL) -chdir=terraform output -raw MyLogStream_ID)"; \
+	../utils/createLogStreamIndex.sh -t "$$OTC_X_AUTH_TOKEN" -g "$$LOG_GROUP_ID" -s "$$LOG_STREAM_ID"; \
 	
-
 .PHONY: tf_init tf_plan tf_apply tf_destroy create_log_stream_index

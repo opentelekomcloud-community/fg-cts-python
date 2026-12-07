@@ -220,3 +220,4 @@ __marimo__/
 .terraform/
 .terraform.lock.hcl
 *.auto.tfvars
+terraform.tfstate*

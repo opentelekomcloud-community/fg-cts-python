@@ -1,5 +1,10 @@
 #!/bin/bash
 
+# Color codes for output
+OKGREEN='\033[92m'
+ENDC='\033[0m'
+FAIL='\033[91m'
+
 # Script to get an authentication token from OTC IAM using username and password
 # to be passed as x-auth-token header in API requests.
 # Script outputs the token to 
@@ -89,13 +94,13 @@ EOF
 
 if [ "$DEBUG" -eq 1 ]; then
   # for debugging, print the payload to stderr
-  echo "################# Payload for token request: #################" >&2
-  echo ${payload} >&2
-  echo "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^" >&2
+  printf "$OKGREEN %s $ENDC\n" "################# Payload for token request: #################" >&2
+  printf "$OKGREEN %s $ENDC\n" "${payload}" >&2
+  printf "$OKGREEN %s $ENDC\n" "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^" >&2
 fi
 
 fail() {
-  echo "$1" >&2
+  printf "$FAIL %s $ENDC\n" "$1" >&2
   return 1 2>/dev/null || exit 1
 }
 
@@ -129,13 +134,13 @@ fi
 
 if [ "$DEBUG" -eq 1 ]; then
   # for debugging, print the token to stderr
-  echo "################# Token #################" >&2
-  echo "${token}" >&2
-  echo "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^" >&2
+  printf "$OKGREEN %s $ENDC\n" "################# Token #################" >&2
+  printf "$OKGREEN %s $ENDC\n" "${token}" >&2
+  printf "$OKGREEN %s $ENDC\n" "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^" >&2
 fi
 
 # export the token to environment variable OTC_X_AUTH_TOKEN
 export OTC_X_AUTH_TOKEN="${token}"
 
 # print the token to stdout
-echo "${token}"
+printf "%s\n" "${token}"

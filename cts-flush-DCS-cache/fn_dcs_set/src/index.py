@@ -2,12 +2,13 @@
 # the function sets 100 keys with the pattern {DCS_NAMESPACE}:key-{i} and corresponding values {value-{i}}
 
 from redis.backoff import ExponentialBackoff
-from redis.retry import Retry
 from redis.client import Redis
 from redis.connection import BlockingConnectionPool
 from redis.exceptions import BusyLoadingError, ConnectionError, TimeoutError
+from redis.retry import Retry
 
 dcs_client = None
+
 
 def create_dcs_client(context):
     # Get DCS connection details from user data
@@ -31,26 +32,27 @@ def create_dcs_client(context):
     )
     return Redis(connection_pool=pool)
 
+
 # function initializer for setting up the DCS client connection
 def initializer(context):
     global dcs_client
     dcs_client = create_dcs_client(context)
     dcs_client.ping()
-    
+
 
 # function handler for setting keys in DCS cache for a specific namespace
 def handler(event, context):
     logger = context.getLogger()
     output = {}
 
-    DCS_NAMESPACE = context.getUserData("DCS_NAMESPACE")    
+    DCS_NAMESPACE = context.getUserData("DCS_NAMESPACE")
 
     try:
         with dcs_client.pipeline() as pipe:
             for i in range(0, 100):
                 pipe.set(f"{DCS_NAMESPACE}:key-{i}", f"value-{i}")
             pipe.execute()
-        
+
         logger.info(
             f"Successfully set all keys in DCS instance for namespace {DCS_NAMESPACE}"
         )
